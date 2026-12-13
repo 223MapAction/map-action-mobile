@@ -94,7 +94,8 @@ export default function LegalTermsBody() {
         • <Text style={styles.bold}>Données collectées :</Text> Géolocalisation, photos/vidéos/notes vocales/textes des incidents, identifiants de connexion.{'\n'}
         • <Text style={styles.bold}>Finalité :</Text> Les données sont collectées dans le but d'améliorer le service et de faciliter les interventions des autorités compétentes.{'\n'}
         • <Text style={styles.bold}>Durée de conservation :</Text> Les données collectées sont conservées pendant une période définie par la loi.{'\n'}
-        • <Text style={styles.bold}>Droits de l'utilisateur :</Text> Vous avez le droit d'accéder à vos données, de les corriger ou de les supprimer en contactant <Text style={styles.bold}>Kaicedra Consulting SAS</Text> via l'adresse suivante : contact@kaicedra-consulting.ml.
+        • <Text style={styles.bold}>Droits de l'utilisateur :</Text> Vous avez le droit d'accéder à vos données, de les corriger ou de les supprimer en contactant <Text style={styles.bold}>Kaicedra Consulting SAS</Text> via l'adresse suivante : contact@map-action.com. Une réponse vous est apportée dans un délai de 30 jours.{'\n'}
+        • <Text style={styles.bold}>Prestataires et transferts :</Text> La liste des prestataires techniques qui traitent des données pour le compte de Map Action, et des pays où ils se trouvent, figure dans la Politique de Confidentialité : map-action.com/confidentialite.
       </Text>
 
       <Text style={styles.sectionTitle}>Partage d'informations et divulgation</Text>
