@@ -1,13 +1,3 @@
-import {
-  AuthorizationStatus,
-  getInitialNotification,
-  getMessaging,
-  getToken,
-  onMessage,
-  onNotificationOpenedApp,
-  onTokenRefresh,
-  requestPermission,
-} from '@react-native-firebase/messaging';
 import { useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
@@ -16,6 +6,7 @@ import { getAssignedIncidents } from '../api/AgentIncidents';
 import { registerFcmToken } from '../api/notificationsPush';
 import { getAccessToken } from '../storage/authStorage';
 import { getAuthToken as getAgentAccessToken } from '../storage/authStorageAgent';
+import { FIREBASE_ACTIVE, firebaseMessaging } from '../utils/pushConfig';
 
 // Résout le token de la session active, citoyen ou agent de terrain — les
 // deux stockages sont séparés (storage/authStorage.js vs
@@ -53,7 +44,12 @@ Notifications.setNotificationHandler({
  * cause de l'erreur "messaging.default is not a function".
  */
 export async function registerPushToken() {
+  // Sans Firebase, pas de push : les notifications restent visibles dans
+  // l'écran « Notifications » (utils/pushConfig.js).
+  if (!FIREBASE_ACTIVE) return;
+
   try {
+    const { AuthorizationStatus, getMessaging, getToken, requestPermission } = firebaseMessaging;
     const accessToken = await getActiveAccessToken();
     if (!accessToken) return;
 
@@ -145,6 +141,23 @@ export function usePushNotificationListeners() {
   const router = useRouter();
 
   useEffect(() => {
+    // Tap sur la notification locale affichée quand l'app était au premier plan
+    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      navigateFromNotificationData(router, response.notification.request.content.data);
+    });
+
+    // Sans Firebase, aucun push à écouter (utils/pushConfig.js).
+    if (!FIREBASE_ACTIVE) {
+      return () => responseSub.remove();
+    }
+
+    const {
+      getInitialNotification,
+      getMessaging,
+      onMessage,
+      onNotificationOpenedApp,
+      onTokenRefresh,
+    } = firebaseMessaging;
     const messagingInstance = getMessaging();
 
     const unsubscribeOnMessage = onMessage(messagingInstance, async (remoteMessage) => {
@@ -166,11 +179,6 @@ export function usePushNotificationListeners() {
     // App ouverte directement depuis une notification (était fermée)
     getInitialNotification(messagingInstance).then((remoteMessage) => {
       if (remoteMessage) navigateFromNotificationData(router, remoteMessage.data);
-    });
-
-    // Tap sur la notification locale affichée quand l'app était au premier plan
-    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
-      navigateFromNotificationData(router, response.notification.request.content.data);
     });
 
     return () => {
