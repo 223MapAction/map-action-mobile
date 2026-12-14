@@ -64,11 +64,17 @@ Create a `.env` file at the root of the project. It is never committed.
 |---|---|---|
 | `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes, currently | Clerk key for Google sign-in. Without it, the app shows "Configuration manquante" at start-up. Phone and anonymous sign-in do not use Clerk otherwise. |
 | `EXPO_PUBLIC_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_IOS_CLIENT_ID` | No | Google OAuth client IDs, for Google sign-in. |
+| `EXPO_PUBLIC_FIREBASE_ENABLED` | No | Set to `false` to build the app without Firebase (see below). Default: Firebase enabled. |
 | `EXPO_PUBLIC_MAPBOX_SECRET_TOKEN` | No | Mapbox token, used to name the area of an incident. Without it, the area shows as "Zone inconnue". |
 
-Push notifications use the Firebase project described by [`google-services.json`](google-services.json)
-(Android) and [`GoogleService-Info.plist`](GoogleService-Info.plist) (iOS). To use your own Firebase project,
-replace these two files with yours.
+Push notifications use Firebase Cloud Messaging, with the Firebase project described by
+[`google-services.json`](google-services.json) (Android) and [`GoogleService-Info.plist`](GoogleService-Info.plist)
+(iOS). To use your own Firebase project, replace these two files with yours.
+
+Firebase is optional. With `EXPO_PUBLIC_FIREBASE_ENABLED=false`, [`app.config.js`](app.config.js) removes the
+Firebase plugins and files from the build, and the app runs without them: notifications are still listed in the
+in-app "Notifications" screen, which reads them from the Map Action API; only push alerts on the phone are
+missing. See [`utils/pushConfig.js`](utils/pushConfig.js).
 
 ### 4. Run
 
