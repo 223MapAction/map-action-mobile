@@ -23,7 +23,7 @@ on its own.
 
 -   **React Native 0.81** with **Expo SDK 54** and **Expo Router** (file-based routing in [`app/`](app)).
 -   **@react-native-firebase/messaging** and **expo-notifications** for push notifications.
--   **@clerk/clerk-expo** for Google sign-in.
+-   **@clerk/clerk-expo** for Google sign-in, optional (see [`utils/clerkConfig.js`](utils/clerkConfig.js)).
 
 ## Requirements
 
@@ -62,7 +62,7 @@ Create a `.env` file at the root of the project. It is never committed.
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes, currently | Clerk key for Google sign-in. Without it, the app shows "Configuration manquante" at start-up. Phone and anonymous sign-in do not use Clerk otherwise. |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Clerk key, used only for Google sign-in. Without it, the app works normally and simply hides the "Continuer avec Google" button: phone sign-in, the no-account mode and the field agent space do not use Clerk. |
 | `EXPO_PUBLIC_ANDROID_CLIENT_ID`, `EXPO_PUBLIC_IOS_CLIENT_ID` | No | Google OAuth client IDs, for Google sign-in. |
 | `EXPO_PUBLIC_FIREBASE_ENABLED` | No | Set to `false` to build the app without Firebase (see below). Default: Firebase enabled. |
 | `EXPO_PUBLIC_MAPBOX_SECRET_TOKEN` | No | Mapbox token, used to name the area of an incident. Without it, the area shows as "Zone inconnue". |

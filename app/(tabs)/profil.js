@@ -1,4 +1,3 @@
-import { useAuth } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
@@ -8,6 +7,7 @@ import { delete_user, update_user } from '../../api/user';
 import { COLORS } from '../../Composants/themeConfig';
 import { useProfileController } from '../../hooks/useProfileController';
 import { clearAuthToken, clearAuthUser, getAccessToken, getAuthUser, setAuthUser } from '../../storage/authStorage';
+import { useClerkSignOut } from '../../utils/clerkConfig';
 
 const { height } = Dimensions.get('window');
 
@@ -24,7 +24,8 @@ const MenuItem = ({ icon, title, color = COLORS.primary, onPress }) => (
 );
 
 export default function ProfilScreen() {
-  const { signOut } = useAuth();
+  // null si Clerk n'est pas configuré (utils/clerkConfig.js)
+  const signOut = useClerkSignOut();
   const { user, setUser, isLoadingUser, setIsLoadingUser, editForm, setEditForm, refreshProfile } =
     useProfileController({
       getLocalUser: getAuthUser,

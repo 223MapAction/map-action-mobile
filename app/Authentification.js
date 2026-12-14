@@ -1,4 +1,4 @@
-import { useAuth, useClerk, useOAuth, useUser } from "@clerk/clerk-expo";
+import { useAuth, useClerk, useOAuth } from "@clerk/clerk-expo";
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
@@ -18,20 +18,13 @@ import { requestOtp } from '../api/Auth';
 import { handleGoogleAuthWithClerk } from "../api/socialAuth";
 import { COLORS } from '../Composants/themeConfig';
 import PhoneCountryInput from '../Composants/PhoneCountryInput';
+import { CLERK_ACTIVE } from '../utils/clerkConfig';
 
-export default function LoginScreen() {
-  const navigation = useNavigation();
+// Bouton « Continuer avec Google ». Ses hooks Clerk exigent un ClerkProvider :
+// il n'est donc rendu que si Clerk est configuré (CLERK_ACTIVE).
+function GoogleSignInButton({ loading, setLoading }) {
   const router = useRouter();
-  
-  const [countryCode, setCountryCode] = useState('ML'); 
-  const [callingCode, setCallingCode] = useState('223');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const isAndroid = Platform.OS === 'android';
-
   const { isSignedIn, isLoaded } = useAuth();
-  const { user: clerkUser } = useUser();
   const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
 
   useEffect(() => {
@@ -77,6 +70,31 @@ export default function LoginScreen() {
       setLoading(false);
     }
   };
+
+  return (
+    <TouchableOpacity
+      style={[styles.socialButton, googleSignInDisabled && { opacity: 0.5 }]}
+      onPress={handleGoogleSignIn}
+      disabled={googleSignInDisabled}
+    >
+      <FontAwesome name="google" size={20} color="#DB4437" />
+      <Text style={styles.socialButtonText}>
+        {loading ? "Chargement..." : "Continuer avec Google"}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+export default function LoginScreen() {
+  const navigation = useNavigation();
+  const router = useRouter();
+  
+  const [countryCode, setCountryCode] = useState('ML'); 
+  const [callingCode, setCallingCode] = useState('223');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const isAndroid = Platform.OS === 'android';
 
   const handleAuth = async () => {
     const cleanedNumber = phoneNumber.trim();
@@ -153,22 +171,18 @@ export default function LoginScreen() {
           )}
         </TouchableOpacity>
 
-        <View style={styles.dividerContainer}>
-          <View style={styles.line} />
-          <Text style={styles.orText}>OU</Text>
-          <View style={styles.line} />
-        </View>
+        {/* Connexion Google : uniquement si Clerk est configuré (utils/clerkConfig.js). */}
+        {CLERK_ACTIVE && (
+          <>
+            <View style={styles.dividerContainer}>
+              <View style={styles.line} />
+              <Text style={styles.orText}>OU</Text>
+              <View style={styles.line} />
+            </View>
 
-        <TouchableOpacity
-          style={[styles.socialButton, googleSignInDisabled && { opacity: 0.5 }]}
-          onPress={handleGoogleSignIn}
-          disabled={googleSignInDisabled}
-        >
-          <FontAwesome name="google" size={20} color="#DB4437" />
-          <Text style={styles.socialButtonText}>
-            {loading ? "Chargement..." : "Continuer avec Google"}
-          </Text>
-        </TouchableOpacity>
+            <GoogleSignInButton loading={loading} setLoading={setLoading} />
+          </>
+        )}
 
 
 
