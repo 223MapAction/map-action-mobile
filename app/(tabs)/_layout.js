@@ -4,7 +4,7 @@ import { Tabs, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 // CORRECTION : Ajout de Text dans les imports de react-native
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { fetchNotifications } from '../../api/notificationCitizen';
+import { compterNonLues, fetchNotifications } from '../../api/notificationCitizen';
 import mapActionLogo from "../../assets/LogoMapAction.png";
 import { COLORS } from '../../Composants/themeConfig';
 import { getActiveAccessToken } from '../../hooks/usePushNotifications';
@@ -32,8 +32,7 @@ export default function TabLayout() {
           const token = await getActiveAccessToken();
           const data = await fetchNotifications(token);
           if (isMounted && data) {
-            const list = Array.isArray(data) ? data : (data.results || []);
-            const count = list.filter((n) => !n.is_read).length;
+            const count = compterNonLues(data);
             setSharedUnreadCount(count);
           }
         } catch (error) {
