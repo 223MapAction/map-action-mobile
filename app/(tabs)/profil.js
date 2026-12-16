@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Dimensions, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { unregisterFcmToken } from '../../api/notificationsPush';
 import { delete_user, update_user } from '../../api/user';
 import { COLORS } from '../../Composants/themeConfig';
 import { useProfileController } from '../../hooks/useProfileController';
@@ -119,6 +120,9 @@ const handleLogout = () => {
           style: "destructive",
           onPress: async () => {
             try {
+              // 0. Ce téléphone ne doit plus recevoir les alertes de ce compte
+              await unregisterFcmToken(await getAccessToken().catch(() => null));
+
               // 1. Déconnexion Clerk si disponible
               if (typeof signOut === 'function') {
                 await signOut().catch(() => null);

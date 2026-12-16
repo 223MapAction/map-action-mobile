@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Dimensions, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { unregisterFcmToken } from '../../api/notificationsPush';
 import { delete_user, update_user } from '../../api/user';
 import { COLORS } from '../../Composants/themeConfig';
 import { useProfileController } from '../../hooks/useProfileController';
@@ -126,6 +127,8 @@ export default function ProfilAgentScreen() {
           style: "destructive",
           onPress: async () => {
             try {
+              // Ce téléphone ne doit plus recevoir les alertes (missions) de cet agent
+              await unregisterFcmToken(await getAuthToken().catch(() => null));
               await clearAuthUser().catch(() => null);
               setUser(null);
               router.replace('/Authentification'); 

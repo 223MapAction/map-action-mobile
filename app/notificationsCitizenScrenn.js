@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { fetchNotifications, markNotificationAsRead } from '../api/notificationCitizen';
+import { estLue, fetchNotifications, markNotificationAsRead } from '../api/notificationCitizen';
 import { COLORS } from '../Composants/themeConfig';
 import ScreenHeader from '../Composants/ScreenHeader';
 import { getActiveAccessToken } from '../hooks/usePushNotifications';
@@ -38,10 +38,10 @@ export default function NotificationsCitizenScreen() {
   // (tabs_agent)/_layout.js) ne doit remonter que pour de vraies nouvelles
   // notifs reçues après cette visite, pas pour celles déjà vues ici.
   const markAllAsRead = (list, token) => {
-    const unread = list.filter((n) => !n.is_read);
+    const unread = list.filter((n) => !estLue(n));
     if (unread.length === 0) return;
 
-    setNotifications((prev) => prev.map((n) => (n.is_read ? n : { ...n, is_read: true })));
+    setNotifications((prev) => prev.map((n) => (estLue(n) ? n : { ...n, read: true, is_read: true })));
     // Optimiste : la liste vient d'être vue en entier, la cloche des onglets
     // n'a pas à attendre le prochain fetch (qui peut arriver avant que les
     // PATCH ci-dessous n'aient atteint le serveur) pour refléter ça.
@@ -66,10 +66,10 @@ export default function NotificationsCitizenScreen() {
   // resynchronise toute seule au prochain focus (voir (tabs)/_layout.js et
   // (tabs_agent)/_layout.js, useFocusEffect).
   const handleOpenNotification = (item) => {
-    if (item.is_read) return;
+    if (estLue(item)) return;
 
     setNotifications((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      prev.map((n) => (n.id === item.id ? { ...n, read: true, is_read: true } : n))
     );
 
     getActiveAccessToken().then((token) => {
@@ -86,17 +86,17 @@ export default function NotificationsCitizenScreen() {
         activeOpacity={0.8}
         onPress={() => handleOpenNotification(item)}
       >
-        <View style={[styles.iconContainer, { backgroundColor: item.is_read ? '#F5F5F5' : COLORS.primary + '15' }]}>
+        <View style={[styles.iconContainer, { backgroundColor: estLue(item) ? '#F5F5F5' : COLORS.primary + '15' }]}>
           <Ionicons 
-            name={item.is_read ? "mail-open-outline" : "mail-unread-outline"} 
+            name={estLue(item) ? "mail-open-outline" : "mail-unread-outline"} 
             size={22} 
-            color={item.is_read ? COLORS.gray1 : COLORS.primary} 
+            color={estLue(item) ? COLORS.gray1 : COLORS.primary} 
           />
         </View>
         
         <View style={styles.contentContainer}>
           <View style={styles.headerRowCard}>
-            <Text style={[styles.title, !item.is_read && styles.unreadText]} numberOfLines={1}>
+            <Text style={[styles.title, !estLue(item) && styles.unreadText]} numberOfLines={1}>
               {item.title || "Mise à jour d'incident"}
             </Text>
             <Text style={styles.date}>{itemDate}</Text>
